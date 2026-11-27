@@ -30,3 +30,4 @@ logs/
 *.bin
 *.onnx
 *.ckpt
+.playwright-mcp
