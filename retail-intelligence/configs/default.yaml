@@ -1,0 +1,194 @@
+# Module docstring: base configuration for the retail-intelligence pipeline.
+# Purpose  : single source of truth for paths, thresholds, ROI geometry, model ids
+#            and the device profile. Device files `extends:` this one and override.
+# Inputs   : read by retail_intel.config.load_config(). Overridable by env vars
+#            RETAIL_INTEL__<SECTION>__<FIELD>=value (double underscore separates).
+# Outputs  : validated dataclasses (see src/retail_intel/config.py).
+# Callers  : cli.py, scripts/*.py, tests/*.py.
+# Verified : tests/test_config.py round-trips this file and checks that unknown
+#            keys raise; `python -m retail_intel.cli config --print` dumps it.
+
+project:
+  name: retail-intelligence
+  group: G25
+  schema_version: 1          # FrameResult schema version, bumped on breaking change
+  seed: 1337                 # one seed for gap-label hold-out, training, sampling
+  device_profile: dev        # informational; device_*.yaml sets the real knobs
+
+paths:
+  data_dir: data
+  raw_dir: data/raw
+  processed_dir: data/processed
+  samples_dir: data/samples
+  artifacts_dir: artifacts
+  results_dir: results
+  figures_dir: results/figures
+
+logging:
+  level: INFO
+  json: false                # true -> one JSON object per line, frame-id correlated
+  log_file: results/retail_intel.log
+
+video:
+  source: data/samples/shelf_queue_sample.mp4
+  width: 640                 # frames are letterboxed to this before inference
+  height: 640
+  fps_cap: 30                # capture never exceeds this; the infer thread may be slower
+  ring_size: 8               # capture ring buffer depth (frames), drop-oldest policy
+  loop: true                 # demo clip repeats so the dashboard stays live
+  # Normalised polygons: [x, y] in 0..1 of the ORIGINAL (pre-letterbox) frame.
+  # These defaults match the bundled demo clip (shelf on the left, lane on the right);
+  # for a real camera, draw both over the actual shelf face and the actual floor area of
+  # the lane. The queue ROI should cover the floor where people stand, not their heads:
+  # membership is decided by the box's bottom-centre anchor.
+  queue_roi: [[0.62, 0.30], [0.99, 0.30], [0.99, 0.98], [0.62, 0.98]]
+  shelf_roi: [[0.01, 0.01], [0.59, 0.01], [0.59, 0.98], [0.01, 0.98]]
+
+model:
+  # Product detector used for shelf gaps, person detector used for the queue.
+  shelf:
+    name: tinydet_shelf
+    arch: tinydet
+    width_mult: 0.5
+    classes: [product]
+    ckpt: artifacts/shelf/tinydet_shelf.pt
+    onnx_fp32: artifacts/shelf/tinydet_shelf.fp32.onnx
+    onnx_int8: artifacts/shelf/tinydet_shelf.int8.onnx
+    output_names: [dets]
+  queue:
+    # The shipped person detector is a COCO-pretrained SSDLite320 (MobileNetV3) exported to
+    # ONNX: it is 13.8 MB FP32 / ~3.6 MB INT8 and reaches a usable person mAP, which our
+    # from-scratch TinyDet does not within this project's CPU training budget (its measured
+    # mAP is reported in docs/RESULTS.md as an honest negative result). Task = person class
+    # only, so no fine-tuning was needed; the queue logic (ROI, tracker, smoothing) is ours.
+    name: ssdlite320_person
+    arch: ssdlite
+    family: ssd_raw
+    width_mult: 1.0
+    classes: [person]
+    input_size: 320
+    # 0.45 is where the raw ROI count on the held-out clip is closest to the ground truth
+    # (measured sweep in docs/RESULTS.md): below it the 320 px SSD emits ~20 background
+    # "persons" per frame, above it recall on distant pedestrians collapses.
+    score_thresh: 0.45
+    ckpt: artifacts/queue/ssdlite320_person.pt
+    onnx_fp32: artifacts/queue/ssdlite320_person.fp32.onnx
+    onnx_int8: artifacts/queue/ssdlite320_person.int8.onnx
+    output_names: [cls_logits, bbox_regression, anchors]
+  # Cloud-scale accuracy baseline. Same task, same test split, much bigger model,
+  # accuracy only (never deployed). See docs/DECISIONS.md#cloud-baseline.
+  cloud:
+    arch: tinydet
+    # 1.0x width = 4x the nano model's parameters and FLOPs: a YOLO-m-class budget.
+    # 2.0x/960 was the first choice and does not fit a CPU training budget in this
+    # project's time frame; the reasoning and the measured gap are in DECISIONS.md.
+    width_mult: 1.0
+    input_size: 512
+    ckpt: artifacts/cloud/tinydet_cloud.pt
+    onnx_fp32: artifacts/cloud/tinydet_cloud.fp32.onnx
+
+infer:
+  input_size: 640
+  precision: fp32           # fp32 | int8   (device files override)
+  num_threads: 0            # 0 -> let onnxruntime pick; device files pin it
+  providers: [CPUExecutionProvider]
+  score_thresh: 0.30
+  iou_thresh: 0.50
+  max_dets: 400
+  warmup_iters: 5
+
+shelf:
+  # --- gap detection geometry ---
+  row_band_frac: 0.55       # vertical gap tolerance when clustering detections into rows
+  min_row_boxes: 3          # a row must hold this many boxes to be used
+  occupancy_pad_px: 2       # interval dilation, absorbs detector jitter
+  gap_min_width_frac: 0.75  # a gap is >= this fraction of the LOCAL median box width
+  gap_max_width_frac: 6.0   # sanity upper bound: wider than this is not a shelf gap
+  min_gap_height_frac: 0.25 # gap box height >= this fraction of the row height
+  gap_nms_iou: 0.45
+  max_gaps: 24
+  # --- gap label synthesis (held-out boxes) ---
+  holdout_frac: 0.12        # fraction of SKU-110K boxes removed to *create* gaps
+  holdout_min_cluster_boxes: 1
+  holdout_dilate_px: 3      # dilate held-out boxes before union so clusters merge
+  erase_pixels: true        # paint the held-out region as empty shelf plane
+  gap_min_area_frac: 0.35   # drop clusters smaller than this fraction of median box area
+  # --- training ---
+  # 512 px and 16 epochs is what a 12-core CPU can finish in ~1 hour while still
+  # learning dense products: the median SKU-110K box is ~22 px sqrt(area) at 512, well
+  # inside the stride-8 level's 64 px half-extent. See docs/DECISIONS.md#training-budget.
+  train_size: 512
+  epochs: 12
+  batch_size: 8
+  lr: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 2
+  num_workers: 4
+  max_train_images: 2165
+  augment: true
+
+queue:
+  # --- ROI / counting ---
+  smooth_window: 9          # median filter length over per-frame counts (frames)
+  min_hits: 3               # a track must be seen this often before it counts
+  max_age: 15               # frames a track survives without a detection
+  iou_match_thresh: 0.30
+  # Tracker score gates (ByteTrack's two stages). Lowered for the pretrained SSD, whose
+  # pedestrian confidences are modest; stage 2 keeps an existing track alive on a weak hit
+  # but can never create a new one, which is what stops the lower gate from inventing people.
+  track_high_thresh: 0.45
+  track_low_thresh: 0.15
+  anchor: bottom_center     # which part of the box must fall inside the ROI
+  # --- Little's law wait-time estimate ---
+  service_rate_per_min: 4.0 # mu: customers served per minute per open till (config constant)
+  arrival_window_s: 60      # rolling window used to estimate lambda
+  min_lambda_samples: 5
+  wait_cap_min: 45.0
+  # --- training ---
+  # Person boxes are large (60-400 px at 640), so 640 px input is cheap and enough.
+  train_size: 640
+  epochs: 10
+  batch_size: 8
+  lr: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 2
+  num_workers: 4
+  max_train_images: 934
+  augment: true
+
+forecast:
+  enabled: true
+  horizon_min: 15           # forecast gap probability this many minutes ahead
+  step_s: 5                 # time-series sampling step
+  lags: [1, 2, 3, 6, 12, 24]
+  windows: [6, 12, 60]
+  n_estimators: 300
+  max_depth: 3
+  learning_rate: 0.05
+  ewma_alpha: 0.3
+  pr_auc_threshold: 0.5
+
+privacy:
+  # The only egress that can ever exist in this project. Both default off, and
+  # nothing in src/retail_intel/pipeline or .../server may open a socket.
+  allow_aggregate_upload: false
+  upload_endpoint: ""       # never set in the demo; aggregate counts only if enabled
+  telemetry_enabled: false
+  # Local-only operator preview: sends the captured frame over loopback to the
+  # operator's own browser. Off by default. It never leaves the device, but it does
+  # put pixels in the browser, so the geometry-only guarantee no longer holds while
+  # it is on. Toggle via RETAIL_INTEL__PRIVACY__ALLOW_LOCAL_PREVIEW=true.
+  allow_local_preview: false
+
+storage:
+  db_path: results/store.sqlite
+  retention_days: 7
+  queue_sample_every_s: 2
+
+server:
+  host: 127.0.0.1
+  port: 8000
+  state_hz: 4               # /api/state broadcast rate
+  ws_max_queue: 8           # per-client outbound queue depth before we drop frames
+  slow_client_drop_after: 3 # consecutive dropped sends before a client is unsubscribed
+  max_clients: 8

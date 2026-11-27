@@ -1,0 +1,79 @@
+{
+  "task": "shelf",
+  "split": "test",
+  "precision": "fp32",
+  "products": {
+    "map50": 0.6023,
+    "map50_95": 0.2595,
+    "n_images": 2935,
+    "per_class": {
+      "class_0": {
+        "ap50": 0.6022636103808442,
+        "ap50_95": 0.2595366650490939
+      }
+    },
+    "split": "test",
+    "sec": 156.0,
+    "detector": {
+      "name": "tinydet_shelf",
+      "weights": "/home/riveror/Projects/AI276/retail-intelligence/artifacts/shelf/tinydet_shelf.fp32.onnx",
+      "precision": "fp32",
+      "input_size": 640,
+      "classes": [
+        "product"
+      ],
+      "strides": [
+        8,
+        16,
+        32
+      ],
+      "num_threads": 6,
+      "warmed": true,
+      "backend": "onnxruntime",
+      "session_outputs": [
+        "head8",
+        "head16",
+        "head32"
+      ],
+      "load_ms": 20.89
+    }
+  },
+  "gaps": {
+    "map50": 0.1206,
+    "map50_95": 0.0514,
+    "n_images": 2935,
+    "per_class": {
+      "class_0": {
+        "ap50": 0.12059890234686867,
+        "ap50_95": 0.05137220346809941
+      }
+    },
+    "split": "test",
+    "sec": 93.5,
+    "mean_predicted_gaps": 6.94,
+    "detector": {
+      "name": "tinydet_shelf",
+      "weights": "/home/riveror/Projects/AI276/retail-intelligence/artifacts/shelf/tinydet_shelf.fp32.onnx",
+      "precision": "fp32",
+      "input_size": 640,
+      "classes": [
+        "product"
+      ],
+      "strides": [
+        8,
+        16,
+        32
+      ],
+      "num_threads": 6,
+      "warmed": true,
+      "backend": "onnxruntime",
+      "session_outputs": [
+        "head8",
+        "head16",
+        "head32"
+      ],
+      "load_ms": 20.89
+    }
+  },
+  "command": "python -m retail_intel.cli eval --task shelf --config configs/device_dev.yaml --split test"
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!--
+  Module docstring (HTML): the G25 store dashboard.
+  Purpose  : a control-room page that answers two questions at a glance — is the shelf
+             stocked, is the queue building. The shelf panel is cropped to the shelf face
+             and drawn as a schematic of white product blocks with the empty slot punched
+             out in yellow; the queue panel shows the lane and a pin at each person's feet
+             (the anchor the ROI test actually uses). No video frame and no image ever
+             reaches the browser: only box coordinates and counts are drawn.
+  Inputs   : /ws (FrameResult JSON), /api/events, /api/state.
+  Outputs  : the DOM below; nothing is uploaded anywhere.
+  Callers  : server.app GET /.
+  Verified : tests/test_api.py fetches this page and asserts every element id that
+             app.js looks up exists (a missing id is a silent JS crash in a browser),
+             and that the two canvas ids are present.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Retail Intelligence · G25</title>
+  <link rel="stylesheet" href="/static/style.css?v=3" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="conn-dot" title="live connection"></span>
+      <h1>Retail Intelligence</h1>
+      <span class="sub">G25 · on-device</span>
+    </div>
+    <div class="metrics">
+      <div class="metric"><label>fps</label><b id="m-fps">–</b></div>
+      <div class="metric"><label>p50</label><b id="m-p50">–</b></div>
+      <div class="metric"><label>p95</label><b id="m-p95">–</b></div>
+      <div class="metric"><label>frames</label><b id="m-frames">–</b></div>
+      <div class="metric"><label>dropped</label><b id="m-dropped">–</b></div>
+      <div class="metric wide"><label>model</label><b id="m-model">–</b></div>
+      <div class="metric privacy"><label>privacy</label><b id="m-privacy">local</b></div>
+    </div>
+  </header>
+
+  <section class="status" aria-live="polite">
+    <div class="status-cell" id="shelf-status-cell">
+      <span class="status-kicker">Shelf</span>
+      <p id="shelf-status">Waiting for the first frame…</p>
+    </div>
+    <div class="status-cell" id="queue-status-cell">
+      <span class="status-kicker">Queue</span>
+      <p id="q-status">Waiting for the first frame…</p>
+    </div>
+  </section>
+
+  <main class="grid">
+    <section class="panel" id="shelf-panel">
+      <header>
+        <h2>Shelf monitor</h2>
+        <div class="chips">
+          <span class="chip">rows <b id="s-rows">–</b></span>
+          <span class="chip">products <b id="s-dets">–</b></span>
+          <span class="chip alert">gaps <b id="s-gaps">–</b></span>
+        </div>
+      </header>
+      <canvas id="shelf-canvas" width="640" height="800"></canvas>
+      <div class="legend">
+        <span class="key"><i class="sw sw-product"></i>product</span>
+        <span class="key"><i class="sw sw-gap"></i>empty slot</span>
+        <span class="legend-note">drawn from box coordinates</span>
+      </div>
+      <ul class="gap-list" id="gap-list"><li class="empty">no gaps detected</li></ul>
+    </section>
+
+    <section class="panel" id="queue-panel">
+      <header>
+        <h2>Checkout queue</h2>
+        <div class="chips">
+          <span class="chip">raw <b id="q-raw">–</b></span>
+          <span class="chip">in view <b id="q-frame">–</b></span>
+          <span class="chip" id="q-rate-source">rate –</span>
+        </div>
+      </header>
+      <p class="count-line"><b class="huge" id="q-count">0</b><span>in line</span></p>
+      <div class="substats">
+        <div><label>est. wait</label><b id="q-wait">–</b></div>
+        <div><label>arrivals / min</label><b id="q-arrivals">–</b></div>
+        <div><label>service / min</label><b id="q-service">–</b></div>
+      </div>
+      <canvas id="queue-canvas" width="640" height="480"></canvas>
+      <div class="legend">
+        <span class="key"><i class="sw sw-in"></i>feet in the lane</span>
+        <span class="key"><i class="sw sw-out"></i>outside the lane</span>
+        <span class="key"><i class="sw sw-zone"></i>queue zone</span>
+      </div>
+    </section>
+
+    <aside class="rail">
+      <section class="panel" id="preview-panel">
+        <header>
+          <h2>Live preview</h2>
+          <button class="toggle" id="preview-toggle" type="button" aria-pressed="false">Off</button>
+        </header>
+        <p class="preview-note">Loopback only. Off by default — when on, the captured frame is drawn in your browser. Never sent off this device.</p>
+        <canvas id="preview-canvas" width="640" height="480"></canvas>
+        <div class="legend">
+          <span class="key"><i class="sw sw-product"></i>product</span>
+          <span class="key"><i class="sw sw-gap"></i>gap</span>
+          <span class="key"><i class="sw sw-in"></i>person</span>
+        </div>
+      </section>
+      <section class="panel">
+        <header><h2>Queue history</h2></header>
+        <canvas id="queue-spark" width="760" height="150"></canvas>
+        <ul class="track-list" id="track-list"><li class="empty">No people in view.</li></ul>
+      </section>
+      <section class="panel">
+        <header><h2>Events</h2></header>
+        <ul id="event-list"><li class="empty">No alerts in the last hour.</li></ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="privacy-note">
+    <span><b id="m-egress">0</b> frames sent off this machine</span>
+    <span>No video reaches this browser. Everything above is drawn from box coordinates and counts.</span>
+  </footer>
+
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>

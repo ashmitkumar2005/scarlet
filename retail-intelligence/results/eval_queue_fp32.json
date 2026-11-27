@@ -1,0 +1,83 @@
+{
+  "task": "queue",
+  "precision": "fp32",
+  "clips": [
+    {
+      "clip": "mot17_05",
+      "n_frames": 418,
+      "fps_of_clip": 14.0,
+      "tracked": {
+        "mae": 2.1196,
+        "rmse": 2.419,
+        "bias": 0.5837,
+        "max_abs_err": 5.0,
+        "n": 418
+      },
+      "detector_only": {
+        "mae": 2.0359,
+        "rmse": 2.3615,
+        "bias": 0.2751,
+        "max_abs_err": 5.0,
+        "n": 418
+      },
+      "mae": 2.1196,
+      "rmse": 2.419,
+      "sec": 5.5,
+      "label_provenance": "MOT17 human annotations (per-frame boxes), counted inside the clip ROI"
+    },
+    {
+      "clip": "mot20_01",
+      "n_frames": 200,
+      "fps_of_clip": 25.0,
+      "tracked": {
+        "mae": 18.65,
+        "rmse": 18.6995,
+        "bias": -18.65,
+        "max_abs_err": 22.0,
+        "n": 200
+      },
+      "detector_only": {
+        "mae": 18.65,
+        "rmse": 18.6995,
+        "bias": -18.65,
+        "max_abs_err": 22.0,
+        "n": 200
+      },
+      "mae": 18.65,
+      "rmse": 18.6995,
+      "sec": 4.7,
+      "label_provenance": "MOT17 human annotations (per-frame boxes), counted inside the clip ROI"
+    }
+  ],
+  "pooled": {
+    "mae": 7.4692,
+    "rmse": 10.8222,
+    "detector_only_mae": 7.4126,
+    "n_frames": 618,
+    "n_clips": 2
+  },
+  "detector": {
+    "name": "ssdlite320_person",
+    "weights": "/home/riveror/Projects/AI276/retail-intelligence/artifacts/queue/ssdlite320_person.fp32.onnx",
+    "precision": "fp32",
+    "input_size": 320,
+    "classes": [
+      "person"
+    ],
+    "strides": [
+      8,
+      16,
+      32
+    ],
+    "num_threads": 6,
+    "warmed": true,
+    "backend": "onnxruntime",
+    "session_outputs": [
+      "cls_logits",
+      "bbox_regression",
+      "anchors"
+    ],
+    "load_ms": 63.42
+  },
+  "command": "python -m retail_intel.cli eval --task queue --config configs/device_dev.yaml"
+}

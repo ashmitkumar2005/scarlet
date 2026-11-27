@@ -1,0 +1,41 @@
+{
+  "horizon_min": 15.0,
+  "horizon_steps": 180,
+  "n_train": 16740,
+  "n_test": 5580,
+  "mae": 0.0633,
+  "rmse": 0.181,
+  "ewma_mae": 0.1165,
+  "ewma_rmse": 0.2319,
+  "constant_mae": 0.2387,
+  "persistence_mae": 0.1148,
+  "pr_auc": 0.8599,
+  "ewma_pr_auc": 0.7608,
+  "stockout_rate": 0.2224,
+  "top_features": [
+    [
+      "occ_vs_start",
+      0.0056
+    ],
+    [
+      "roll_mean_60",
+      0.004
+    ],
+    [
+      "lag_12",
+      0.0017
+    ],
+    [
+      "roll_mean_6",
+      0.0014
+    ],
+    [
+      "lag_1",
+      0.0002
+    ]
+  ],
+  "data_source": "simulated",
+  "n_observations": 23040,
+  "n_features": 24,
+  "command": "python -m retail_intel.cli eval --task forecast --config configs/device_dev.yaml"
+}

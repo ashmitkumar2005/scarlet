@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retail-intelligence"
+version = "0.1.0"
+description = "G25 On-Device Retail Store Intelligence Platform: shelf-gap detection and queue counting that never sends a frame off the device"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Aastha Kumari", email = "aastha.kumari@example.edu" },
+  { name = "Ashmit Kumar", email = "ashmit.kumar@example.edu" },
+]
+
+# Runtime dependencies are split so that the inference path can be installed
+# with `pip install -e .[infer]` and never pulls torch/torchvision.
+dependencies = [
+  "numpy>=1.26",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+# Everything the serving / benchmarking path needs. CPU-only, no cloud SDK.
+infer = [
+  "numpy>=1.26",
+  "opencv-python-headless>=4.9",
+  "onnxruntime>=1.17",
+  "PyYAML>=6.0",
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "websockets>=12",
+  "psutil>=5.9",
+]
+# Everything training / export needs on top of `infer`.
+train = [
+  "torch>=2.2",
+  "torchvision>=0.17",
+  "onnx>=1.16",
+  "onnxruntime>=1.17",
+  "pyarrow>=14",
+  "opencv-python-headless>=4.9",
+  "numpy>=1.26",
+  "scikit-learn>=1.4",
+  "tqdm>=4.66",
+]
+# Analysis, dev tooling, notebooks.
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "httpx>=0.27",
+  "matplotlib>=3.8",
+  "pandas>=2.2",
+  "ipykernel>=6.29",
+  "requests>=2.31",
+  "aiohttp>=3.9",
+]
+
+[project.scripts]
+retail-intel = "retail_intel.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"retail_intel.server" = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]

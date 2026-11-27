@@ -1,0 +1,34 @@
+# Module docstring: constrained device profile (Raspberry Pi 5 class / edge NPU-less CPU).
+# Purpose  : pin the inference path to <=2 threads, INT8, 640x640, so the acceptance
+#            thresholds (>=10 FPS, <=2 GB RSS, <=25 MB model) are measured on a profile
+#            that a ~$80 single-board computer can actually hold.
+# Inputs   : extends configs/default.yaml.
+# Outputs  : same dataclasses, with infer.num_threads=2, precision=int8.
+# Callers  : make bench DEVICE=pi5, scripts/run_e2e_demo.sh --profile pi5.
+# Verified : `python scripts/benchmark_device.py --config configs/device_pi5.yaml --frames 300`
+#            writes results/metrics_pi5.json; numbers land in docs/RESULTS.md.
+extends: default.yaml
+
+project:
+  device_profile: pi5
+
+infer:
+  input_size: 640
+  precision: int8
+  num_threads: 2            # hard cap: the SoC this profile emulates has 4 slow cores,
+  providers: [CPUExecutionProvider]  # and 2 of them are left for capture + dashboard.
+  score_thresh: 0.25        # INT8 shifts the score distribution slightly; mild relax
+  max_dets: 250
+
+video:
+  width: 640
+  height: 640
+  fps_cap: 15
+  ring_size: 4
+
+server:
+  state_hz: 2
+  ws_max_queue: 4
+
+forecast:
+  enabled: true             # the forecast is cheap (gradient boosting on 1-D series)

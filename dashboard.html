@@ -1,0 +1,270 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Outfit;font-weight:200;src:url(fonts/package/files/outfit-latin-200-normal.woff2)}
+@font-face{font-family:Outfit;font-weight:300;src:url(fonts/package/files/outfit-latin-300-normal.woff2)}
+@font-face{font-family:Outfit;font-weight:400;src:url(fonts/package/files/outfit-latin-400-normal.woff2)}
+@font-face{font-family:Outfit;font-weight:500;src:url(fonts/package/files/outfit-latin-500-normal.woff2)}
+@font-face{font-family:Outfit;font-weight:600;src:url(fonts/package/files/outfit-latin-600-normal.woff2)}
+:root{
+  --ink:#0F1724;--mute:#7B8794;--dark:#0B0F1A;--blue:#3B8BEB;--green:#22A06B;--amber:#D9962B;
+  --glass:rgba(255,255,255,.62);--line:rgba(255,255,255,.75);
+  --shadow:0 8px 30px rgba(60,100,160,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:900px;overflow:hidden}
+body{font-family:Outfit,sans-serif;color:var(--ink);position:relative;
+  background:
+   radial-gradient(420px 260px at 18% 78%,rgba(255,255,255,.75),transparent 70%),
+   radial-gradient(520px 300px at 62% 55%,rgba(255,255,255,.65),transparent 70%),
+   radial-gradient(500px 280px at 92% 15%,rgba(255,255,255,.6),transparent 70%),
+   radial-gradient(600px 300px at 40% 5%,rgba(150,190,235,.55),transparent 70%),
+   linear-gradient(180deg,#bcd6f1 0%,#d9e6f5 45%,#eaf1f9 100%);}
+svg.i{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{position:absolute;inset:18px 22px 0 22px;border-radius:26px 26px 0 0;background:rgba(255,255,255,.38);
+  border:1px solid rgba(255,255,255,.8);box-shadow:0 20px 60px rgba(40,80,140,.15);display:flex;overflow:hidden}
+/* sidebar */
+.side{width:300px;padding:26px 22px 20px 22px;display:flex;flex-direction:column;background:rgba(255,255,255,.25)}
+.logo{display:flex;align-items:center;gap:10px;padding-left:14px;font-weight:600;font-size:15px;letter-spacing:.2px}
+.logo b{width:30px;height:30px;border-radius:50%;background:var(--dark);display:grid;place-items:center;color:#fff}
+.logo b svg{width:15px;height:15px;fill:#fff;stroke:none}
+.ws{margin:22px 0 22px;height:40px;border-radius:999px;background:rgba(255,255,255,.85);display:flex;align-items:center;padding:0 14px;gap:10px;font-size:13.5px;font-weight:500;box-shadow:0 2px 10px rgba(60,100,160,.06)}
+.ws .i{font-size:15px;color:#46505e}.ws .chev{margin-left:auto;font-size:14px}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav a{display:flex;align-items:center;gap:12px;height:40px;padding:0 16px;border-radius:999px;font-size:13.5px;color:#5B6675}
+.nav a .i{font-size:16px}
+.nav a.on{background:var(--dark);color:#fff;font-weight:500}
+.nav a .badge{margin-left:auto;background:#c9def7;color:#2f6bb8;font-size:10px;font-weight:600;border-radius:999px;min-width:22px;height:17px;display:grid;place-items:center}
+.nav .gap{height:12px}
+.spacer{flex:1}
+.bottom a{display:flex;align-items:center;gap:12px;height:36px;padding:0 16px;font-size:13.5px;color:#4b5563}
+.bottom a .i{font-size:16px}
+.user{margin-top:10px;height:56px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid var(--line);display:flex;align-items:center;padding:0 14px 0 8px;gap:11px}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#8fa3bd,#6f85a3);color:#fff;font-size:11px;font-weight:500;display:grid;place-items:center}
+.user .t{font-size:13px;font-weight:600;line-height:1.15}.user .t small{display:block;font-size:11px;font-weight:400;color:var(--mute)}
+.user .i{margin-left:auto;font-size:14px}
+/* main */
+.main{flex:1;padding:26px 26px 0 22px;display:flex;flex-direction:column}
+.head{display:flex;align-items:flex-start;margin-bottom:16px;height:62px}
+.head h1{font-weight:300;font-size:36px;letter-spacing:1.5px;line-height:1.05}
+.head p{font-size:12px;color:var(--mute);margin-top:6px}
+.head .r{margin-left:auto;display:flex;align-items:center;gap:10px;padding-top:2px}
+.pill{height:36px;border-radius:999px;display:flex;align-items:center;gap:9px;padding:0 16px;font-size:12.5px;font-weight:500}
+.pill.w{background:rgba(255,255,255,.85);border:1px solid var(--line);font-weight:400}
+.pill.d{background:var(--dark);color:#fff}
+.ring{width:36px;height:36px;border-radius:50%;border:2.5px solid var(--dark);background:#fff;display:grid;place-items:center;font-size:15px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(20px)}
+.grid{display:grid;grid-template-columns:864px 1fr;grid-template-rows:142px 200px 215px 1fr;gap:14px 14px;flex:1}
+.r1{grid-column:1/3;display:grid;grid-template-columns:726px 1fr 1fr;gap:14px}
+.num{font-weight:200;letter-spacing:1px;line-height:1}
+.cap{font-size:12px;color:var(--mute)}
+.circ{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px}
+/* budget */
+.budget{position:relative;border:none;color:#fff;padding:18px 24px;overflow:hidden;
+  background:radial-gradient(500px 200px at 92% 100%,rgba(190,225,255,.55),transparent 70%),linear-gradient(120deg,#58a9f4 0%,#3b8ced 45%,#4f9cf0 100%);box-shadow:0 10px 30px rgba(59,139,235,.25)}
+.budget .lab{font-size:12px;opacity:.85}
+.budget .big{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.budget .big .num{font-size:60px}
+.budget .big span{font-size:17px;font-weight:500}
+.prog{position:absolute;left:24px;bottom:16px;display:flex;align-items:center;gap:14px;font-size:11px;opacity:.95}
+.ticks{display:flex;gap:3.5px;align-items:center}.ticks i{width:2px;height:11px;border-radius:2px;background:rgba(255,255,255,.45)}
+.ticks i.f{background:#fff}
+.pct{background:#fff;color:#3b8bea;font-weight:600;border-radius:999px;font-size:11px;padding:3px 11px}
+.glass{position:absolute;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,.08));border:1.5px solid rgba(255,255,255,.6);backdrop-filter:blur(6px)}
+.sm{padding:16px 18px;position:relative}
+.sm .t{display:flex;align-items:center;gap:9px;font-size:12px;color:#4f5a68}
+.sm .t .i{font-size:14px}
+.sm .circ{position:absolute;right:16px;top:14px;background:rgba(235,240,247,.9)}
+.sm .num{font-size:52px;margin-top:20px}
+.sm .num small{font-size:16px;color:var(--mute);margin-left:6px;font-weight:300}
+.seg{display:flex;gap:5px;position:absolute;left:18px;right:18px;bottom:14px}.seg i{flex:1;height:4px;border-radius:4px;background:#d9e0ea}.seg i.k{background:var(--dark)}
+.pend{background:radial-gradient(260px 120px at 70% 120%,rgba(255,255,255,.7),transparent 70%),linear-gradient(135deg,#e1edfc,#8dc1f6);border-color:rgba(255,255,255,.6)}
+.pend .circ{background:#fff}
+.pend .t{color:#4f6a8a}
+.pend .num{color:#14223a}
+.wave{position:absolute;left:0;right:0;bottom:0;height:60px;opacity:.7}
+/* spending */
+.spend{grid-column:1;padding:16px 24px;position:relative}
+.ch{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500}
+.ch .circ{background:rgba(235,240,247,.95);width:28px;height:28px}
+.spend .num{font-size:46px;margin-top:20px;display:flex;align-items:baseline;gap:8px}
+.spend .num small{font-size:15px;color:#6c7684;font-weight:300}
+.spend .cap{margin-top:6px;font-size:11px}
+.plot{position:absolute;left:225px;right:24px;top:52px;bottom:30px}
+.yl{position:absolute;left:-30px;top:0;bottom:0;font-size:10px;color:#98a2b0;display:flex;flex-direction:column;justify-content:space-between;text-align:right;width:20px}
+.bars{position:absolute;left:0;right:0;bottom:0;top:0;display:flex;align-items:flex-end;justify-content:space-between}
+.bars i{width:12px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,rgba(176,206,243,.75),rgba(215,229,247,.55))}
+.bars i.hl{background:linear-gradient(180deg,#4a95ee,#2f7fe0);position:relative}
+.tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;font-size:10.5px;font-weight:500;padding:4px 10px;border-radius:999px;white-space:nowrap;font-style:normal}
+.tip:after{content:"";position:absolute;left:50%;bottom:-3px;width:7px;height:7px;background:var(--dark);transform:translateX(-50%) rotate(45deg);border-radius:1px}
+.xl{position:absolute;left:0;right:0;bottom:-20px;font-size:9.5px;color:#98a2b0}
+.xl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.xl b{color:var(--ink);font-weight:600}
+/* approval */
+.appr{grid-column:2;grid-row:2/4;padding:16px 16px 14px;display:flex;flex-direction:column}
+.appr .top{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;padding:0 4px}
+.appr .top .circ{background:rgba(235,240,247,.95)}
+.appr .top .n{margin-left:auto;font-size:11px;color:var(--mute);font-weight:400}
+.appr .top .c2{width:26px;height:26px;background:rgba(255,255,255,.9);border:1px solid #e3e8ef}
+.appr .top .c3{width:26px;height:26px;background:var(--dark);color:#fff}
+.inner{margin-top:12px;background:rgba(255,255,255,.8);border-radius:20px;padding:14px 16px 12px}
+.ag{display:flex;align-items:center;gap:10px}
+.ag .circ{background:#e4eefb;color:#3b8bea;width:30px;height:30px}
+.ag b{font-size:13.5px;font-weight:600;display:block;line-height:1.2}.ag small{font-size:11px;color:var(--mute)}
+.inner .num{font-size:42px;margin-top:12px;display:flex;align-items:baseline;gap:7px}
+.inner .num small{font-size:14px;color:#6c7684;font-weight:300}
+.chip{display:inline-block;margin-top:10px;background:#e8edf3;border-radius:999px;font-size:10.5px;color:#5b6675;padding:4px 12px}
+.inner hr{border:none;border-top:1px solid #e6ebf1;margin:12px 0 10px}
+.as{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mute)}
+.as b{color:var(--ink);font-weight:600;display:flex;align-items:center;gap:7px;font-size:11.5px}
+.btns{display:flex;gap:12px;margin-top:14px}
+.btns div{flex:1;height:40px;border-radius:999px;display:grid;place-items:center;font-size:12.5px;font-weight:500}
+.btns .a{background:var(--dark);color:#fff}.btns .b{background:rgba(255,255,255,.85);border:1px solid #e3e8ef}
+.link{text-align:center;margin-top:14px;font-size:12px;color:var(--blue);display:flex;gap:6px;align-items:center;justify-content:center}
+/* tables */
+.wal{grid-column:1;padding:14px 20px}
+.tb{margin-top:6px}
+.hr,.row{display:grid;grid-template-columns:260px 1fr 1fr 1fr 1fr 40px;align-items:center}
+.hr{font-size:9.5px;color:#9aa4b2;height:22px;padding:0 14px}
+.row{height:34px;border-radius:999px;background:rgba(228,235,244,.8);padding:0 14px;margin-bottom:5px;font-size:12px;font-weight:400}
+.row .n{display:flex;align-items:center;gap:12px;font-weight:500;font-size:11.5px}
+.row .n .i{color:#3b8bea;font-size:14px}
+.st{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:9.5px;font-weight:500}
+.st:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.st.g{color:var(--green);background:rgba(34,160,107,.1)}.st.a{color:var(--amber);background:rgba(229,162,58,.18)}
+.dots{color:#6c7684;letter-spacing:1px;text-align:right;font-size:12px}
+.vw{margin-left:auto;background:rgba(255,255,255,.85);border:1px solid #e3e8ef;border-radius:999px;height:28px;padding:0 14px;display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:500}
+.pay{grid-column:1/3;padding:14px 20px;border-radius:24px 24px 0 0}
+.pay .hr,.pay .row{grid-template-columns:150px 260px 1fr 1fr 1fr 40px}
+.dl{width:30px;height:30px;border-radius:50%;background:var(--dark);color:#fff;display:grid;place-items:center;font-size:14px;margin-left:10px}
+</style></head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><b><svg viewBox="0 0 24 24"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.8z"/></svg></b>scarlet</div>
+    <div class="ws"><i data-i="building"></i>Acme<i class="chev" data-i="cd"></i></div>
+    <nav class="nav">
+      <a class="on"><i data-i="home"></i>Overview</a>
+      <a><i data-i="bot"></i>Agents &amp; wallets</a>
+      <a><i data-i="card"></i>Payments</a>
+      <a><i data-i="check"></i>Approvals<span class="badge">3</span></a>
+      <a><i data-i="shield"></i>Spending rules</a>
+      <div class="gap"></div>
+      <a><i data-i="users"></i>Team &amp; access</a>
+      <a><i data-i="clock"></i>Activity log</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="bottom">
+      <a><i data-i="gear"></i>Settings</a>
+      <a><i data-i="help"></i>Help</a>
+      <div class="user"><div class="av">JR</div><div class="t">James Robbins<small>james@acme.com</small></div><i data-i="cr"></i></div>
+    </div>
+  </aside>
+
+  <section class="main">
+    <div class="head">
+      <div><h1>Overview</h1><p>Your agents' spending, at a glance.</p></div>
+      <div class="r">
+        <div class="pill w"><i data-i="cal"></i>This month<i data-i="cd"></i></div>
+        <div class="pill d">Add agent</div>
+        <div class="ring"><i data-i="plus"></i></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="r1">
+        <div class="card budget">
+          <div class="lab">Remaining budget</div>
+          <div class="big"><span class="num">12,720</span><span>USDC</span></div>
+          <div class="prog"><span>4,280 of 17,000 USDC spent</span><div class="ticks" id="ticks"></div><span class="pct">25%</span></div>
+          <div class="glass" style="right:40px;top:26px;width:70px;height:70px;transform:rotate(-8deg)"></div>
+          <div class="glass" style="right:62px;top:18px;width:76px;height:76px;transform:rotate(-4deg)"></div>
+          <div class="glass" style="right:20px;top:6px;width:84px;height:84px;transform:rotate(6deg)"></div>
+        </div>
+        <div class="card sm">
+          <div class="t"><i data-i="users"></i>Active agents</div><div class="circ"><i data-i="ur"></i></div>
+          <div class="num">02<small>/ 03</small></div>
+          <div class="seg"><i class="k"></i><i class="k"></i><i></i></div>
+        </div>
+        <div class="card sm pend">
+          <svg class="wave" viewBox="0 0 240 60" preserveAspectRatio="none"><path d="M0 40 C40 10 80 55 130 38 C170 24 200 20 240 36 L240 60 L0 60Z" fill="rgba(255,255,255,.35)"/></svg>
+          <div class="t" style="position:relative"><i data-i="clock"></i>Pending approvals</div><div class="circ"><i data-i="ur"></i></div>
+          <div class="num" style="position:relative">03</div>
+        </div>
+      </div>
+
+      <div class="card spend">
+        <div class="ch"><div class="circ"><i data-i="bar"></i></div>Spending activity</div>
+        <div class="num">4,280<small>USDC</small></div>
+        <div class="cap">Total spent this month</div>
+        <div class="plot">
+          <div class="yl"><span>3K</span><span>2K</span><span>1K</span><span>0</span></div>
+          <div class="bars" id="bars"></div>
+          <div class="xl"><span style="left:0">Oct 1</span><span style="left:20%">Oct 7</span><span style="left:43.3%"><b>Oct 14</b></span><span style="left:100%">Oct 31</span></div>
+        </div>
+      </div>
+
+      <div class="card appr">
+        <div class="top"><div class="circ"><i data-i="clock"></i></div>Needs your approval<span class="n">1 of 3</span><div class="circ c2"><i data-i="cl"></i></div><div class="circ c3"><i data-i="cr"></i></div></div>
+        <div class="inner">
+          <div class="ag"><div class="circ"><i data-i="bar"></i></div><div><b>Analytics Agent</b><small>Data processing</small></div></div>
+          <div class="num">120<small>USDC</small></div>
+          <span class="chip">Approval required above 100 USDC</span>
+          <hr>
+          <div class="as">Assigned to<b><i data-i="users"></i>Finance manager</b></div>
+        </div>
+        <div class="btns"><div class="a">Approve</div><div class="b">Reject</div></div>
+        <div class="link">View all 3 requests <i data-i="ar"></i></div>
+      </div>
+
+      <div class="card wal">
+        <div class="ch"><div class="circ" style="background:none"><i data-i="wallet"></i></div>Agent wallets<div class="vw">View agents <i data-i="ar"></i></div></div>
+        <div class="tb">
+          <div class="hr"><span></span><span>Budget (USDC)</span><span>Spent (USDC)</span><span>Remaining (USDC)</span><span>Status</span><span></span></div>
+          <div class="row"><div class="n"><i data-i="search"></i>Research Agent</div><span>5,000</span><span>1,280</span><span>3,720</span><span><em class="st g">Active</em></span><span class="dots">···</span></div>
+          <div class="row"><div class="n"><i data-i="bar"></i>Analytics Agent</div><span>7,000</span><span>2,100</span><span>4,900</span><span><em class="st g">Active</em></span><span class="dots">···</span></div>
+          <div class="row"><div class="n"><i data-i="gear"></i>Operations Agent</div><span>5,000</span><span>900</span><span>4,100</span><span><em class="st a">Paused</em></span><span class="dots">···</span></div>
+        </div>
+      </div>
+
+      <div class="card pay">
+        <div class="ch"><div class="circ" style="background:none"><i data-i="file"></i></div>Recent payments<div class="vw">View all payments <i data-i="ar"></i></div><div class="dl" style="margin-left:10px"><i data-i="dl"></i></div></div>
+        <div class="tb">
+          <div class="hr"><span>Date ↓</span><span>Agent</span><span>Description</span><span>Amount (USDC)</span><span>Status</span><span></span></div>
+          <div class="row"><span>Oct 14, 2026</span><div class="n"><i data-i="search"></i>Research Agent</div><span>Dataset purchase</span><span>12 USDC</span><span><em class="st g">Completed</em></span><span class="dots">···</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const P={
+home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+bot:'<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/>',
+card:'<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
+check:'<path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+bar:'<path d="M12 20V10M18 20V4M6 20v-4"/>',
+building:'<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+cal:'<path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+cd:'<path d="m6 9 6 6 6-6"/>',cr:'<path d="m9 18 6-6-6-6"/>',cl:'<path d="m15 18-6-6 6-6"/>',
+ur:'<path d="M7 7h10v10M7 17 17 7"/>',ar:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+plus:'<path d="M5 12h14M12 5v14"/>',
+dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M8 13h8M8 17h5"/>',
+wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'};
+document.querySelectorAll('i[data-i]').forEach(e=>{
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','i '+(e.className||''));s.innerHTML=P[e.dataset.i];e.replaceWith(s)});
+// ticks
+const t=document.getElementById('ticks');for(let i=0;i<40;i++){const e=document.createElement('i');if(i<10)e.className='f';t.appendChild(e)}
+// bars (31 days)
+const h=[4,6,7,9,10,13,15,18,21,24,27,32,38,66,38,40,36,30,32,28,30,34,36,42,50,48,56,62,60,70,74];
+const b=document.getElementById('bars');h.forEach((v,i)=>{const e=document.createElement('i');e.style.height=(v*1.15)+'px';if(i===13){e.className='hl';e.innerHTML='<em class="tip">2,340 USDC &nbsp; Oct 14</em>'}b.appendChild(e)});
+</script>
+</body></html>

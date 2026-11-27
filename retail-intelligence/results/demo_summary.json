@@ -1,0 +1,80 @@
+{
+  "source": "/tmp/opencode/mall.mp4",
+  "frames": 30,
+  "fps": 15.231,
+  "latency_p50_ms": 36.394,
+  "latency_p95_ms": 45.515,
+  "precision": "fp32",
+  "threads": 6,
+  "gap_count": 3,
+  "queue_count": 0,
+  "wait_min": 0.0,
+  "wall_s": 2.0,
+  "config": "/mnt/data/Projects/AI276/retail-intelligence/configs/device_dev.yaml",
+  "models": {
+    "shelf": {
+      "classes": [
+        "product"
+      ],
+      "width_mult": 0.5,
+      "files": {
+        "ckpt": {
+          "path": "/mnt/data/Projects/AI276/retail-intelligence/artifacts/shelf/tinydet_shelf.pt",
+          "exists": true,
+          "size_mb": 4.789
+        },
+        "onnx_fp32": {
+          "path": "/mnt/data/Projects/AI276/retail-intelligence/artifacts/shelf/tinydet_shelf.fp32.onnx",
+          "exists": true,
+          "size_mb": 1.501
+        },
+        "onnx_int8": {
+          "path": "/mnt/data/Projects/AI276/retail-intelligence/artifacts/shelf/tinydet_shelf.int8.onnx",
+          "exists": true,
+          "size_mb": 0.749
+        }
+      }
+    },
+    "queue": {
+      "classes": [
+        "person"
+      ],
+      "width_mult": 1.0,
+      "files": {
+        "ckpt": {
+          "path": "/mnt/data/Projects/AI276/retail-intelligence/artifacts/queue/ssdlite320_person.pt",
+          "exists": false,
+          "size_mb": 0.0
+        },
+        "onnx_fp32": {
+          "path": "/mnt/data/Projects/AI276/retail-intelligence/artifacts/queue/ssdlite320_person.fp32.onnx",
+          "exists": true,
+          "size_mb": 13.185
+        },
+        "onnx_int8": {
+          "path": "/mnt/data/Projects/AI276/retail-intelligence/artifacts/queue/ssdlite320_person.int8.onnx",
+          "exists": true,
+          "size_mb": 4.03
+        }
+      }
+    },
+    "cloud": {
+      "classes": [
+        "object"
+      ],
+      "width_mult": 1.0,
+      "files": {
+        "ckpt": {
+          "path": "/mnt/data/Projects/AI276/retail-intelligence/artifacts/cloud/tinydet_cloud.pt",
+          "exists": true,
+          "size_mb": 17.29
+        },
+        "onnx_fp32": {
+          "path": "/mnt/data/Projects/AI276/retail-intelligence/artifacts/cloud/tinydet_cloud.fp32.onnx",
+          "exists": true,
+          "size_mb": 5.636
+        }
+      }
+    }
+  }
+}
